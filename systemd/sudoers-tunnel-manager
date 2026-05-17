@@ -1,0 +1,2 @@
+tunnel-manager ALL=(root) NOPASSWD: /usr/bin/systemctl start service1.service, /usr/bin/systemctl stop service1.service, /usr/bin/systemctl restart service1.service, /usr/bin/systemctl status service1.service
+tunnel-manager ALL=(root) NOPASSWD: /usr/bin/systemctl start service2.service, /usr/bin/systemctl stop service2.service, /usr/bin/systemctl restart service2.service, /usr/bin/systemctl status service2.service

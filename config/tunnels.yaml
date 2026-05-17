@@ -1,0 +1,20 @@
+# Tunnel allowlist for Tunnel Manager API
+#
+# Each key under "tunnels" is the logical name used in API calls.
+# "systemd_service" must be the exact systemd unit name (including .service).
+# This file is the single source of truth — the API rejects any tunnel_name
+# not listed here, regardless of what the client sends.
+#
+# Reload without restart:
+#   kill -HUP $(systemctl show -p MainPID --value tunnel-manager)
+#   — or —
+#   curl -s -X POST -H "Authorization: Bearer $TOKEN" http://localhost:8000/reload
+
+tunnels:
+  service1:
+    systemd_service: service1.service
+    description: Service1 via Cloudflare
+
+  homelab:
+    systemd_service: service2.service
+    description: Service2 via Cloudflare

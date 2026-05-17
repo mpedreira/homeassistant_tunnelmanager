@@ -1,0 +1,11 @@
+{
+  "domain": "tunnel_manager",
+  "name": "Tunnel Manager",
+  "version": "1.0.0",
+  "config_flow": true,
+  "documentation": "",
+  "requirements": [],
+  "codeowners": [],
+  "iot_class": "local_polling",
+  "homeassistant": "2024.1.0"
+}

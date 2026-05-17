@@ -1,0 +1,42 @@
+[Unit]
+Description=Tunnel Manager API
+Documentation=https://github.com/yourusername/tunnel-manager
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+# Runs as root so systemctl can start/stop/restart services via D-Bus without
+# needing sudo or polkit. Security boundary: API key (authentication) +
+# tunnels.yaml allowlist (which services can be touched).
+User=root
+
+WorkingDirectory=/opt/tunnel-manager
+
+# Load secrets and config paths from this file (chmod 600, owned by root)
+EnvironmentFile=/etc/tunnel-manager/.env
+
+ExecStart=/opt/tunnel-manager/venv/bin/uvicorn \
+    tunnel_manager.main:app \
+    --host ${BIND_HOST} \
+    --port ${BIND_PORT} \
+    --no-access-log
+
+# Restart policy
+Restart=on-failure
+RestartSec=5
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+# Logging (visible via journalctl -u tunnel-manager)
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=tunnel-manager
+
+# Filesystem hardening (still effective even for root)
+ProtectSystem=strict
+ReadWritePaths=/var/log/tunnel-manager /etc/tunnel-manager
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

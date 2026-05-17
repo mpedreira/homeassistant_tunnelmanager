@@ -1,0 +1,29 @@
+// /etc/polkit-1/rules.d/50-tunnel-manager.rules
+//
+// Allow the tunnel-manager service user to start, stop, and restart
+// systemd units via D-Bus WITHOUT sudo and WITHOUT dropping NoNewPrivileges.
+//
+// Install:
+//   sudo cp systemd/polkit-tunnel-manager.rules /etc/polkit-1/rules.d/50-tunnel-manager.rules
+//   sudo chmod 644 /etc/polkit-1/rules.d/50-tunnel-manager.rules
+//   # polkit picks up the rule immediately — no reload needed.
+//   # Verify:
+//   sudo -u tunnel-manager systemctl start service1.service
+//
+// Security note:
+//   This rule permits the tunnel-manager user to manage ANY systemd service
+//   with start/stop/restart verbs. The application-level allowlist (tunnels.yaml)
+//   is the primary guard against abuse. If you want OS-level restriction too,
+//   add an explicit service-name check in the condition below.
+
+polkit.addRule(function(action, subject) {
+    if (action.id === "org.freedesktop.systemd1.manage-units" &&
+        subject.user === "tunnel-manager") {
+
+        var verb = action.lookup("verb");
+        if (verb === "start" || verb === "stop" || verb === "restart") {
+            return polkit.Result.YES;
+        }
+    }
+    return polkit.Result.NOT_HANDLED;
+});
